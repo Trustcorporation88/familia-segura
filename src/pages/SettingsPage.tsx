@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { isNativeApp, requestNativeNotifications } from '../lib/native'
-import { Bell, ChevronRight, Smartphone, KeyRound, Link2, LogOut, MapPin, Pencil, UserPlus, Users } from 'lucide-react'
+import { Bell, ChevronRight, MapPinned, Smartphone, KeyRound, Link2, LogOut, MapPin, Pencil, UserPlus, Users } from 'lucide-react'
 import { Avatar } from '../components/Avatar'
 import { InviteDialog } from '../components/InviteDialog'
 import { Card, PageHeader } from '../components/ui'
@@ -135,6 +135,7 @@ export default function SettingsPage() {
 
         <Card className="!p-0 overflow-hidden divide-y divide-slate-100">
           <Row icon={<Smartphone className="h-5 w-5" />} title="Atalho do iPhone" subtitle="Envia sua localização sem abrir o site" to="/atalho" />
+          <Row icon={<MapPinned className="h-5 w-5" />} title="Pedir localização por link" subtitle="Para quem não tem o app: a pessoa vê e aceita" to="/pedidos" />
           <Row icon={<Link2 className="h-5 w-5" />} title="Link temporário" subtitle="Mostre onde você está por um tempo" to="/compartilhar" />
           <Row icon={<Bell className="h-5 w-5" />} title="Alertas" subtitle="Chegadas, saídas e SOS" to="/alertas" />
           {notif === 'default' && (
