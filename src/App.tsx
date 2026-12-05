@@ -22,6 +22,8 @@ const AlertsPage = lazy(() => import('./pages/AlertsPage'))
 const SharePage = lazy(() => import('./pages/SharePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const AtalhoPage = lazy(() => import('./pages/AtalhoPage'))
+const PedidosPage = lazy(() => import('./pages/PedidosPage'))
+const PedidoPublico = lazy(() => import('./pages/PedidoPublico'))
 const PublicShare = lazy(() => import('./pages/PublicShare'))
 
 function ConfigMissing() {
@@ -70,6 +72,7 @@ function CircleGate({ profile }: { profile: UserProfile }) {
             <Route path="compartilhar" element={<SharePage />} />
             <Route path="ajustes" element={<SettingsPage />} />
             <Route path="atalho" element={<AtalhoPage />} />
+            <Route path="pedidos" element={<PedidosPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -107,6 +110,8 @@ export default function App() {
           <Routes>
             {/* Página pública do link temporário: funciona sem login */}
             <Route path="/s/:token" element={<PublicShare />} />
+            {/* Pedido de localização por link: a pessoa responde sem conta */}
+            <Route path="/l/:token" element={<PedidoPublico />} />
             <Route path="/entrar/:code" element={<InviteLanding />} />
             <Route
               path="*"
