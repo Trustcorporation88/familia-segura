@@ -167,13 +167,14 @@ export default function AtalhoPage() {
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 <li><b>Método</b>: POST</li>
                 <li><b>Cabeçalhos</b> → Adicionar Novo Cabeçalho → chave <code>apikey</code>, valor: cole o <b>cabeçalho apikey</b>.</li>
-                <li><b>Corpo da Solicitação</b>: JSON. Adicione 4 campos:
+                <li><b>Corpo da Solicitação</b>: JSON. Adicione 4 campos, todos do tipo <b>Texto</b>:
                   <ul className="mt-1 list-[circle] space-y-1 pl-5">
                     <li><b>Texto</b> · chave <code>p_token</code> · valor: cole a sua <b>chave</b>.</li>
-                    <li><b>Número</b> · chave <code>p_lat</code> · valor: toque em Variáveis → <b>Localização Atual</b>, toque nela e escolha <b>Latitude</b>.</li>
-                    <li><b>Número</b> · chave <code>p_lng</code> · valor: <b>Localização Atual</b> → <b>Longitude</b>.</li>
-                    <li><b>Número</b> · chave <code>p_battery</code> · valor: <b>Nível da Bateria</b>.</li>
+                    <li><b>Texto</b> · chave <code>p_lat</code> · valor: toque em Variáveis → <b>Localização Atual</b>, toque nela e escolha <b>Latitude</b>.</li>
+                    <li><b>Texto</b> · chave <code>p_lng</code> · valor: <b>Localização Atual</b> → <b>Longitude</b>.</li>
+                    <li><b>Texto</b> · chave <code>p_battery</code> · valor: <b>Nível da Bateria</b>.</li>
                   </ul>
+                  <p className="mt-1 text-xs text-slate-500">Use <b>Texto</b> nos 4 campos (não Número): com o iPhone em português a vírgula dos números faz o tipo Número enviar 0. No valor deve ficar só o bloquinho, sem nada digitado antes.</p>
                 </li>
               </ul>
             </Step>
