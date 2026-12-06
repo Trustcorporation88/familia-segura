@@ -29,10 +29,12 @@ insert into public.circle_members values ('${C}', '${U}');
 insert into public.places values ('${P}', '${C}', 'Casa', '🏠', -22.0, -49.0, 100);
 `)
 await db.exec(readFileSync(new URL('../supabase/migrations/20261127000001_atalho_iphone.sql', import.meta.url), 'utf8'))
+await db.exec(readFileSync(new URL('../supabase/migrations/20261206000001_atalho_aceita_virgula.sql', import.meta.url), 'utf8'))
 
 let n = 0
 const one = async (sql, params) => (await db.query(sql, params)).rows[0]
-const report = (token, lat, lng, bat = null) => one('select public.report_location($1, $2, $3, $4) as r', [token, lat, lng, bat])
+const report = (token, lat, lng, bat = null) =>
+  one('select public.report_location($1, $2, $3, $4) as r', [token, lat == null ? null : String(lat), lng == null ? null : String(lng), bat == null ? null : String(bat)])
 const skipWait = () => db.exec(`update public.location_tokens set last_used_at = now() - interval '1 minute'`)
 async function rejects(promise, code) { await assert.rejects(promise, (e) => e.code === code); n++ }
 
@@ -99,6 +101,17 @@ const { t: token2 } = await one('select public.create_location_token() as t')
 await db.exec(`reset test.uid`)
 await rejects(report(token, -22.0, -49.0), '28000')
 assert.equal((await report(token2, -22.0, -49.0)).r, 'ok'); n++
+
+// iPhone em português: vírgula decimal e bateria com "%".
+await skipWait()
+assert.equal((await report(token2, '-22,0001', '-49,0', '64 %')).r, 'ok'); n++
+assert.deepEqual(await one('select lat, battery from public.locations'), { lat: -22.0001, battery: 64 }); n++
+// Campo vazio/0 (conversão falhou no Atalhos): erro explica o que chegou.
+await skipWait()
+await assert.rejects(report(token2, '0', '0'), (e) => e.code === '22023' && /Recebido p_lat=0 p_lng=0/.test(e.detail)); n++
+await assert.rejects(report(token2, 'abc', '-49'), (e) => e.code === '22023'); n++
+// A versão numérica antiga não fica pública.
+assert.equal((await one(`select has_function_privilege('anon', 'public.report_location_num(text,double precision,double precision,double precision,double precision)', 'execute') as ok`)).ok, false); n++
 
 console.log(`${n} asserções do Atalho do iPhone passaram em PostgreSQL isolado (PGlite). Sem acesso à produção.`)
 await db.close()
