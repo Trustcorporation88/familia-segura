@@ -1,11 +1,10 @@
 /// <reference lib="webworker" />
-// Service worker do Família Segura: cache do app e dos mapas (Workbox) + Web Push.
+// Service worker do Família Segura: cache do app (Workbox) + Web Push.
+// Tiles do mapa não passam por aqui: o OSM exige o Referer do documento, e uma
+// resposta 403 opaca (status 0) ficava presa no cache.
 import { clientsClaim } from 'workbox-core'
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
-import { CacheFirst } from 'workbox-strategies'
-import { ExpirationPlugin } from 'workbox-expiration'
-import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 
 declare let self: ServiceWorkerGlobalScope
 
@@ -15,13 +14,10 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')))
-registerRoute(
-  /^https:\/\/[abc]?\.?tile\.openstreetmap\.org\/.*/i,
-  new CacheFirst({
-    cacheName: 'osm-tiles',
-    plugins: [new ExpirationPlugin({ maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 14 }), new CacheableResponsePlugin({ statuses: [0, 200] })],
-  }),
-)
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.delete('osm-tiles'))
+})
 
 interface PushPayload {
   title?: string

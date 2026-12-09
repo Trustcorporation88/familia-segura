@@ -34,6 +34,8 @@ export function BaseMap({
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        // O site usa Referrer-Policy: no-referrer. Sem Referer, o OSM responde 403.
+        referrerPolicy="strict-origin-when-cross-origin"
         maxZoom={19}
       />
       {zoomControl && <ZoomControl position="topright" />}

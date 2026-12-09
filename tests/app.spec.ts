@@ -34,6 +34,28 @@ test('login and signup remain navigable and accessible on mobile', async ({ page
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
 })
 
+test('map tiles identify the site so OpenStreetMap accepts them', async ({ page }) => {
+  await backend(page, true)
+  // Igual à produção: o documento pede para não enviar Referer.
+  await page.route('http://127.0.0.1:4173/**', async route => {
+    if (route.request().resourceType() !== 'document') return route.fallback()
+    const response = await route.fetch()
+    const headers = response.headers()
+    headers['referrer-policy'] = 'no-referrer'
+    await route.fulfill({ response, headers })
+  })
+  let referer = ''
+  await page.route('https://*.tile.openstreetmap.org/**', route => {
+    referer = route.request().headers()['referer'] || ''
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto('/')
+  const tile = page.locator('img.leaflet-tile').first()
+  await expect(tile).toBeAttached()
+  await expect(tile).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
+  expect(referer).toBe('http://127.0.0.1:4173/')
+})
+
 test('SOS is honest, keyboard accessible and never submitted by opening', async ({ page }) => {
   await backend(page, true)
   let posts = 0
